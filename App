@@ -1,0 +1,169 @@
+import javafx.application.*;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
+import java.util.*;
+
+public class MainApp extends Application {
+    ArrayList<String[]> books = new ArrayList<>();
+
+    TextField txtBookId   = new TextField();
+    TextField txtBookName = new TextField();
+    TextField txtAuthor   = new TextField();
+    Label     lblAddMsg   = new Label();
+
+    TextField txtIssueId = new TextField();
+    Label     lblIssueMsg = new Label();
+
+    TextField txtReturnId  = new TextField();
+    Label     lblReturnMsg = new Label();
+
+    TextArea txtViewArea = new TextArea();
+    Label    lblViewMsg  = new Label();
+
+    public void start(Stage stage) {
+
+        Label lblTitle    = new Label("Library Management System");
+        Label lblBookId   = new Label("Book ID:");
+        Label lblBookName = new Label("Book Name:");
+        Label lblAuthor   = new Label("Author:");
+
+        Button btnAdd = new Button("Add Book");
+        btnAdd.setOnAction(e -> {
+            String id     = txtBookId.getText();
+            String name   = txtBookName.getText();
+            String author = txtAuthor.getText();
+
+            if (id.isEmpty() || name.isEmpty() || author.isEmpty()) {
+                lblAddMsg.setText("Please fill all fields.");
+                return;
+            }
+
+            for (String[] b : books) {
+                if (b[0].equalsIgnoreCase(id)) {
+                    lblAddMsg.setText("Book ID already exists.");
+                    return;
+                }
+            }
+
+            books.add(new String[]{id, name, author, "Available"});
+            lblAddMsg.setText("Book added successfully.");
+            txtBookId.clear();
+            txtBookName.clear();
+            txtAuthor.clear();
+        });
+
+        GridPane addGrid = new GridPane();
+        addGrid.setHgap(10);
+        addGrid.setVgap(10);
+        addGrid.add(lblBookId,   0, 0); addGrid.add(txtBookId,   1, 0);
+        addGrid.add(lblBookName, 0, 1); addGrid.add(txtBookName, 1, 1);
+        addGrid.add(lblAuthor,   0, 2); addGrid.add(txtAuthor,   1, 2);
+        addGrid.add(btnAdd,      1, 3);
+        addGrid.add(lblAddMsg,   1, 4);
+        
+        Label lblIssue   = new Label("Issue Book - Enter Book ID:");
+        Button btnIssue  = new Button("Issue Book");
+        btnIssue.setOnAction(e -> {
+            String id = txtIssueId.getText();
+            boolean found = false;
+
+            for (String[] b : books) {
+                if (b[0].equalsIgnoreCase(id)) {
+                    found = true;
+                    if (b[3].equals("Issued"))
+                        lblIssueMsg.setText("Book is already issued.");
+                    else {
+                        b[3] = "Issued";
+                        lblIssueMsg.setText("Book issued successfully.");
+                        txtIssueId.clear();
+                    }
+                    break;
+                }
+            }
+
+            if (!found)
+                lblIssueMsg.setText("Book ID not found.");
+        });
+
+        GridPane issueGrid = new GridPane();
+        issueGrid.setHgap(10);
+        issueGrid.setVgap(10);
+        issueGrid.add(lblIssue,    0, 0);
+        issueGrid.add(txtIssueId,  1, 0);
+        issueGrid.add(btnIssue,    1, 1);
+        issueGrid.add(lblIssueMsg, 1, 2);
+
+        Label lblReturn  = new Label("Return Book - Enter Book ID:");
+        Button btnReturn = new Button("Return Book");
+        btnReturn.setOnAction(e -> {
+            String id = txtReturnId.getText();
+            boolean found = false;
+
+            for (String[] b : books) {
+                if (b[0].equalsIgnoreCase(id)) {
+                    found = true;
+                    if (b[3].equals("Available")) {
+                        lblReturnMsg.setText("Book was not issued.");
+                    } else {
+                        b[3] = "Available";
+                        lblReturnMsg.setText("Book returned successfully.");
+                        txtReturnId.clear();
+                    }
+                    break;
+                }
+            }
+
+            if (!found) {
+                lblReturnMsg.setText("Book ID not found.");
+            }
+        });
+
+        GridPane returnGrid = new GridPane();
+        returnGrid.setHgap(10);
+        returnGrid.setVgap(10);
+        returnGrid.add(lblReturn,    0, 0);
+        returnGrid.add(txtReturnId,  1, 0);
+        returnGrid.add(btnReturn,    1, 1);
+        returnGrid.add(lblReturnMsg, 1, 2);
+
+        Label lblView   = new Label("View All Books:");
+        Button btnView  = new Button("View Books");
+        txtViewArea.setEditable(false);
+        txtViewArea.setPrefRowCount(6);
+
+        btnView.setOnAction(e -> {
+            if (books.isEmpty()) {
+                txtViewArea.setText("No books available.");
+                return;
+            }
+            String result = "ID\tName\tAuthor\tStatus\n";
+            result = result + "------------------------------------------------------------\n";
+            for (String[] b : books)
+                result = result + b[0] + "\t" + b[1] + "\t" + b[2] + "\t" + b[3] + "\n";
+            txtViewArea.setText(result);
+        });
+
+        VBox viewBox = new VBox(10);
+        viewBox.getChildren().addAll(lblView, btnView, txtViewArea);
+        
+        VBox root = new VBox(20);
+        root.getChildren().addAll(
+            lblTitle,
+            addGrid,
+            issueGrid,
+            returnGrid,
+            viewBox
+        );
+
+        Scene scene = new Scene(root, 500, 600);
+        stage.setTitle("Library Management System");
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    public static void main(String[] s) {
+        launch(s);
+    }
+}
